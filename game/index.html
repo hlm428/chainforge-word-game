@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chainforge — Chain-Linked Word Forging</title>
+<style>
+  :root {
+    --bg: #171310;
+    --panel: #221a15;
+    --edge: #3a2c22;
+    --ember: #ff7a1a;
+    --ember-deep: #c94f04;
+    --gold: #ffc233;
+    --gold-soft: #ffd97a;
+    --ink: #f5ead9;
+    --ink-dim: #b8a58c;
+    --danger: #ff5a3c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: radial-gradient(1200px 700px at 50% -10%, #3a1e08 0%, var(--bg) 55%);
+    color: var(--ink);
+    font-family: Georgia, 'Times New Roman', serif;
+    overflow: hidden;
+  }
+  #app { width: 1240px; max-width: 100vw; margin: 0 auto; padding: 10px 18px 0; position: relative; }
+  /* ---------- header ---------- */
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+  .brand h1 { font-size: 40px; letter-spacing: 4px; color: var(--gold); line-height: 1; text-shadow: 0 0 22px rgba(255, 194, 51, .45); }
+  .brand p { color: var(--ink-dim); font-size: 14px; letter-spacing: 2px; margin-top: 4px; }
+  .scorebox { text-align: center; }
+  .scorebox .label { font-size: 13px; letter-spacing: 3px; color: var(--ink-dim); }
+  .scorebox .score { font-size: 46px; line-height: 1; color: var(--ink); font-weight: bold; }
+  .roundbox { text-align: right; min-width: 180px; }
+  .roundbox .round { font-size: 20px; letter-spacing: 2px; }
+  .roundbox .time { font-size: 30px; font-weight: bold; color: var(--gold-soft); }
+  .roundbox .time.low { color: var(--danger); }
+  #timerbar { height: 8px; background: #2c211a; border-radius: 4px; margin: 8px 0 10px; overflow: hidden; }
+  #timerfill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--ember-deep), var(--ember), var(--gold)); border-radius: 4px; }
+  /* ---------- main grid ---------- */
+  main { display: grid; grid-template-columns: 300px 1fr 250px; gap: 14px; }
+  .panel { background: var(--panel); border: 1px solid var(--edge); border-radius: 12px; padding: 12px 14px; }
+  .panel h2 { font-size: 14px; letter-spacing: 3px; color: var(--ink-dim); margin-bottom: 10px; }
+  /* chain panel */
+  #chain { min-height: 330px; max-height: 330px; overflow-y: auto; }
+  .chainword { display: flex; align-items: center; gap: 8px; padding: 7px 4px; border-bottom: 1px dashed #3a2c22; }
+  .chainword:last-child { border-bottom: none; }
+  .chainword .w { font-size: 24px; font-weight: bold; letter-spacing: 2px; }
+  .chainword .pts { margin-left: auto; color: var(--gold-soft); font-size: 16px; white-space: nowrap; }
+  .chainword .mult { color: var(--ember); font-size: 14px; }
+  .chainword.grand .w { color: var(--gold); text-shadow: 0 0 12px rgba(255, 194, 51, .6); }
+  .weld { text-align: center; color: var(--gold); font-size: 13px; letter-spacing: 1px; padding: 1px 0; }
+  .weld .dot { color: var(--ember); }
+  .chainempty { color: var(--ink-dim); font-size: 15px; line-height: 1.5; padding: 8px 2px; }
+  .chainbreak { text-align: center; color: var(--danger); font-size: 13px; letter-spacing: 2px; padding: 4px 0; }
+  /* center column */
+  .center { display: flex; flex-direction: column; gap: 10px; }
+  #nextBadge {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    background: linear-gradient(180deg, #2e2118, #221a15);
+    border: 1px solid var(--edge); border-radius: 12px; padding: 8px;
+  }
+  #nextBadge .anvil { font-size: 26px; }
+  #nextBadge .txt { font-size: 15px; letter-spacing: 2px; color: var(--ink-dim); }
+  #nextBadge .letter { font-size: 34px; font-weight: bold; color: var(--gold); text-shadow: 0 0 14px rgba(255, 194, 51, .55); min-width: 40px; text-align: center; }
+  #spell {
+    min-height: 74px; display: flex; align-items: center; justify-content: center; gap: 8px;
+    background: #1a1310; border: 1px dashed #4a382a; border-radius: 12px; padding: 10px;
+  }
+  #spell .hint { color: var(--ink-dim); font-size: 16px; letter-spacing: 1px; }
+  .chip {
+    width: 54px; height: 54px; border-radius: 9px; cursor: pointer;
+    background: linear-gradient(180deg, #ffb347, var(--ember) 60%, var(--ember-deep));
+    color: #1a0f06; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border: 1px solid #ffca7a; box-shadow: 0 3px 0 #7a2f02;
+  }
+  .chip .l { font-size: 28px; font-weight: bold; line-height: 1; }
+  .chip .v { font-size: 11px; font-weight: bold; }
+  #rack { display: flex; justify-content: center; gap: 10px; padding: 6px 0 2px; }
+  .tile {
+    width: 64px; height: 72px; border-radius: 10px; cursor: pointer; user-select: none;
+    background: linear-gradient(180deg, #3d2b1d, #241a12);
+    border: 2px solid #57402a; color: var(--ink);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: 0 4px 0 #120c08;
+  }
+  .tile:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .tile .l { font-size: 34px; font-weight: bold; line-height: 1; }
+  .tile .v { font-size: 12px; color: var(--gold-soft); margin-top: 2px; }
+  .tile.used { opacity: .28; cursor: default; transform: none; }
+  .tile.required { border-color: var(--gold); box-shadow: 0 0 14px rgba(255, 194, 51, .5), 0 4px 0 #120c08; }
+  .btnrow { display: flex; justify-content: center; gap: 10px; }
+  button {
+    font-family: Georgia, serif; cursor: pointer; border-radius: 10px; border: none;
+    font-size: 17px; letter-spacing: 2px; padding: 11px 22px; color: #1a0f06; font-weight: bold;
+  }
+  #submitBtn { background: linear-gradient(180deg, var(--gold-soft), var(--gold)); box-shadow: 0 3px 0 #8a5f00; }
+  #clearBtn { background: #3a2c22; color: var(--ink); box-shadow: 0 3px 0 #120c08; }
+  #breakBtn { background: #3a2c22; color: var(--ink); box-shadow: 0 3px 0 #120c08; }
+  #breakBtn:disabled { opacity: .4; cursor: default; }
+  button:active { transform: translateY(2px); box-shadow: none; }
+  #feedback { min-height: 30px; text-align: center; font-size: 18px; letter-spacing: 1px; }
+  #feedback.good { color: var(--gold-soft); }
+  #feedback.bad { color: var(--danger); }
+  #feedback.shake { animation: shake .3s; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  /* right stats */
+  .stat { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed #3a2c22; font-size: 16px; }
+  .stat:last-child { border-bottom: none; }
+  .stat .k { color: var(--ink-dim); }
+  .stat .v { font-weight: bold; color: var(--gold-soft); }
+  #muteBtn { margin-top: 12px; width: 100%; background: #3a2c22; color: var(--ink); font-size: 15px; }
+  /* rule cards */
+  #rules { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 12px; }
+  .rulecard {
+    background: var(--panel); border: 1px solid var(--edge); border-radius: 12px; padding: 10px 14px;
+    font-size: 17px; line-height: 1.35; text-align: center;
+  }
+  .rulecard b { color: var(--gold); }
+  /* floating points */
+  #floatLayer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .floatpts {
+    position: absolute; font-size: 30px; font-weight: bold; color: var(--gold);
+    text-shadow: 0 2px 8px rgba(0,0,0,.7); animation: rise 1.1s ease-out forwards; white-space: nowrap;
+  }
+  .floatpts.grand { font-size: 40px; color: var(--gold-soft); }
+  @keyframes rise { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-46px); } }
+  /* grand forge flash: gold light over the play area, HUD stays visible */
+  #grandFlash {
+    position: fixed; inset: 0; pointer-events: none; opacity: 0; z-index: 40;
+    background: radial-gradient(ellipse at center, rgba(255, 194, 51, .55), rgba(255, 122, 26, .25) 60%, transparent 80%);
+  }
+  #grandFlash.on { animation: goldflash 1s ease-out; }
+  @keyframes goldflash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+  #grandBanner {
+    position: fixed; left: 50%; top: 34%; transform: translate(-50%, -50%) scale(.8);
+    z-index: 41; pointer-events: none; opacity: 0; text-align: center;
+    background: rgba(24, 14, 7, .9); border: 1px solid var(--gold); border-radius: 16px;
+    padding: 20px 40px; box-shadow: 0 0 50px rgba(255, 194, 51, .45);
+  }
+  #grandBanner.on { animation: bannerpop 1.2s ease-out forwards; }
+  #grandBanner .big { font-size: 56px; letter-spacing: 6px; color: var(--gold); text-shadow: 0 0 30px rgba(255, 194, 51, .9), 0 3px 0 #7a2f02; font-weight: bold; }
+  #grandBanner .sub { font-size: 24px; color: var(--gold-soft); margin-top: 6px; letter-spacing: 2px; }
+  @keyframes bannerpop { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.7); } 20% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); } 35% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1); } }
+  /* overlays: title + results */
+  .overlay {
+    position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+    background: rgba(12, 8, 5, .82);
+  }
+  .overlay.hidden { display: none; }
+  .sheet {
+    width: 760px; max-width: 92vw; background: var(--panel); border: 1px solid var(--edge);
+    border-radius: 16px; padding: 28px 34px; text-align: center;
+    box-shadow: 0 0 60px rgba(255, 122, 26, .25);
+  }
+  .sheet h1 { font-size: 52px; letter-spacing: 6px; color: var(--gold); text-shadow: 0 0 26px rgba(255, 194, 51, .5); }
+  .sheet h2 { font-size: 34px; letter-spacing: 4px; color: var(--gold); margin-bottom: 6px; }
+  .sheet .tag { color: var(--ink-dim); font-size: 17px; margin: 8px 0 18px; line-height: 1.5; }
+  .sheet .howto { text-align: left; margin: 0 auto 18px; max-width: 620px; font-size: 17px; line-height: 1.75; }
+  .sheet .howto b { color: var(--gold); }
+  .sheet .howto .k { color: var(--ember); font-weight: bold; }
+  #startBtn, #againBtn { font-size: 20px; padding: 13px 34px; background: linear-gradient(180deg, var(--gold-soft), var(--gold)); box-shadow: 0 3px 0 #8a5f00; }
+  .sheet .best { margin-top: 14px; color: var(--ink-dim); font-size: 15px; }
+  .sheet .keys { margin-top: 10px; color: var(--ink-dim); font-size: 14px; letter-spacing: 1px; }
+  /* results rows */
+  .rrow { display: flex; align-items: center; gap: 10px; text-align: left; padding: 9px 4px; border-bottom: 1px dashed #3a2c22; font-size: 17px; }
+  .rrow .rn { width: 88px; color: var(--ink-dim); letter-spacing: 1px; white-space: nowrap; }
+  .rrow .rc { flex: 1; letter-spacing: 1px; }
+  .rrow .rc .arrow { color: var(--ember); }
+  .rrow .rs { font-weight: bold; color: var(--gold-soft); white-space: nowrap; }
+  .rrow .gf { color: var(--gold); font-size: 14px; white-space: nowrap; }
+  .totals { display: flex; justify-content: center; gap: 34px; margin: 16px 0 6px; }
+  .totals .t { text-align: center; }
+  .totals .t .n { font-size: 30px; font-weight: bold; color: var(--gold); }
+  .totals .t .l { font-size: 13px; color: var(--ink-dim); letter-spacing: 2px; }
+  .breakdown { color: var(--ink-dim); font-size: 15px; margin-bottom: 16px; }
+  #fx { position: fixed; inset: 0; pointer-events: none; z-index: 30; }
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div id="grandFlash"></div>
+<div id="grandBanner"><div class="big">GRAND FORGE</div><div class="sub" id="grandSub">+50</div></div>
+
+<div id="app">
+  <header>
+    <div class="brand">
+      <h1>CHAINFORGE</h1>
+      <p>CHAIN-LINKED WORD FORGING</p>
+    </div>
+    <div class="scorebox">
+      <div class="label">SCORE</div>
+      <div class="score" id="score">0</div>
+    </div>
+    <div class="roundbox">
+      <div class="round" id="roundLabel">ROUND 1 / 3</div>
+      <div class="time" id="timeLabel">1:30</div>
+    </div>
+  </header>
+  <div id="timerbar"><div id="timerfill"></div></div>
+
+  <main>
+    <section class="panel">
+      <h2>THE CHAIN</h2>
+      <div id="chain"></div>
+    </section>
+
+    <section class="center">
+      <div id="nextBadge">
+        <span class="anvil">&#9874;</span>
+        <span class="txt">NEXT WORD MUST START WITH</span>
+        <span class="letter" id="nextLetter">ANY</span>
+      </div>
+      <div id="spell"><span class="hint">Type letters or click the tiles below</span></div>
+      <div id="rack"></div>
+      <div class="btnrow">
+        <button id="submitBtn" type="button">FORGE &#9650;</button>
+        <button id="clearBtn" type="button">CLEAR</button>
+        <button id="breakBtn" type="button">BREAK CHAIN</button>
+      </div>
+      <div id="feedback"></div>
+    </section>
+
+    <section class="panel">
+      <h2>FORGE LEDGER</h2>
+      <div class="stat"><span class="k">Combo</span><span class="v" id="statCombo">x1</span></div>
+      <div class="stat"><span class="k">Words forged</span><span class="v" id="statWords">0</span></div>
+      <div class="stat"><span class="k">Best word</span><span class="v" id="statBest">—</span></div>
+      <div class="stat"><span class="k">Longest chain</span><span class="v" id="statChain">0</span></div>
+      <div class="stat"><span class="k">Grand Forges</span><span class="v" id="statGrand">0</span></div>
+      <button id="muteBtn" type="button">SOUND: ON (M)</button>
+    </section>
+  </main>
+
+  <section id="rules">
+    <div class="rulecard"><b>3+ letters</b> from these 7 tiles — every word is a sub-set of the rack, tiles never run out</div>
+    <div class="rulecard">Next word <b>starts with the last letter</b> of the word before it — keep the chain alive for combo</div>
+    <div class="rulecard">Use <b>all 7 tiles</b> in one word for a <b>Grand Forge +50</b> — and BREAK CHAIN (B) to start over</div>
+  </section>
+  <div id="floatLayer"></div>
+</div>
+
+<div class="overlay" id="titleScreen">
+  <div class="sheet">
+    <h1>CHAINFORGE</h1>
+    <p class="tag">Forge words in a chain. Every word you hammer out must begin<br>with the last letter of the word before it.</p>
+    <div class="howto">
+      <div><span class="k">1 &middot;</span> Type letters or click tiles to spell a word of <b>3+ letters</b> from the 7 tiles. Tiles never run out — every word is a sub-set of the rack.</div>
+      <div><span class="k">2 &middot;</span> Each word must <b>start with the last letter</b> of the previous word. A living chain raises your combo: x2, x3, up to x5.</div>
+      <div><span class="k">3 &middot;</span> Use <b>all 7 tiles</b> in one word for a <b>Grand Forge +50</b>. Stuck? <b>BREAK CHAIN</b> resets the combo and frees the first letter.</div>
+      <div><span class="k">4 &middot;</span> Three rounds of <b>90 seconds</b>. Rare letters pay more. No word may repeat inside one chain.</div>
+    </div>
+    <button id="startBtn" type="button">START FORGING</button>
+    <div class="best" id="titleBest"></div>
+    <div class="keys">ENTER forge &middot; BACKSPACE undo &middot; ESC clear &middot; B break chain &middot; M mute</div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="resultsScreen">
+  <div class="sheet">
+    <h2>FORGE REPORT</h2>
+    <p class="tag">Three rounds at the anvil — here is the chain you left behind.</p>
+    <div id="resultRows"></div>
+    <div class="totals">
+      <div class="t"><div class="n" id="totalScore">0</div><div class="l">TOTAL SCORE</div></div>
+      <div class="t"><div class="n" id="totalWords">0</div><div class="l">WORDS FORGED</div></div>
+      <div class="t"><div class="n" id="totalBest">—</div><div class="l">BEST WORD</div></div>
+      <div class="t"><div class="n" id="totalChain">0</div><div class="l">LONGEST CHAIN</div></div>
+    </div>
+    <div class="breakdown" id="scoreBreakdown"></div>
+    <button id="againBtn" type="button">FORGE AGAIN</button>
+    <div class="best" id="resultsBest"></div>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+<script type="module" src="./src/shots.js"></script>
+</body>
+</html>

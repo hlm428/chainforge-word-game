@@ -1,0 +1,70 @@
+// Chainforge screenshot staging: ?shot=start|play|forge|grand|end.
+// Every staged frame is built by playing the real game (startGame, then
+// debugForge through the same submitWord every player uses), then freezing
+// the timer so the frame is stable. No fake DOM, no borrowed images.
+const params = new URLSearchParams(location.search);
+const shot = params.get('shot');
+const game = window.CF;
+
+function stageChain() {
+  game.startGame();
+  game.debugFreeze();
+  game.debugSetRack('AELNRST');
+  game.debugForge('ALERT');
+  game.debugForge('TALE');
+  game.debugForge('EAR');
+  game.debugForge('RAN');
+}
+
+if (shot === 'play') {
+  // Cover: a round in progress, four links in the chain, a word half-spelled.
+  stageChain();
+  game.addLetter('N');
+  game.addLetter('A');
+  game.debugSetTime(47);
+} else if (shot === 'forge') {
+  // The forge moment: one more word lands, points float up, sparks fly.
+  stageChain();
+  game.debugForge('NAT');
+  game.debugForge('TALES');
+  game.debugSetTime(41);
+} else if (shot === 'grand') {
+  // Grand Forge: a seven-tile word, gold flash, banner.
+  game.startGame();
+  game.debugFreeze();
+  game.debugSetRack('AELNRST');
+  game.debugForge('ALERT');
+  game.debugForge('TALE');
+  game.debugForge('EAR');
+  game.debugForge('RENTALS');
+  game.debugSetTime(38);
+} else if (shot === 'end') {
+  // The forge report: three rounds, totals that add up.
+  game.startGame();
+  game.debugFreeze();
+  game.debugSetRack('AELNRST');
+  game.debugForge('ALERT');
+  game.debugForge('TALE');
+  game.debugForge('EAR');
+  game.debugForge('RAN');
+  game.endRound();
+  game.debugFreeze();
+  game.debugSetRack('ADEINRT');
+  game.debugForge('AID');
+  game.debugForge('DAN');
+  game.debugForge('NAT');
+  game.debugForge('TAN');
+  game.debugForge('NEAR');
+  game.debugForge('RAID');
+  game.endRound();
+  game.debugFreeze();
+  game.debugSetRack('AEGNRST');
+  game.debugForge('AGE');
+  game.debugForge('EAR');
+  game.debugForge('RAN');
+  game.debugForge('NAT');
+  game.debugForge('TAG');
+  game.debugForge('GAS');
+  game.endRound();
+  game.debugFreeze();
+}
