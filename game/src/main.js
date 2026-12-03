@@ -146,6 +146,7 @@ export class ChainforgeGame {
       this.startTimer();
     } else {
       this.state = 'results';
+      this.timeLeft = 0;
       const best = Number(localStorage.getItem('chainforge-best') ?? 0);
       if (this.score > best) localStorage.setItem('chainforge-best', String(this.score));
       showScreen(this, 'results');
@@ -246,7 +247,9 @@ export class ChainforgeGame {
     this.sparks.burst(rack.left + rack.width / 2, rack.top + 10, grand ? 90 : 36, grand);
     // A Grand Forge already shows its points on the banner; a second popup
     // would only fight it. Ordinary forges float their points instead.
-    if (!grand) floatPoints(`+${points}  x${multiplier}`, grand);
+    // A Grand Forge also clears any earlier float still hanging around.
+    if (grand) document.querySelectorAll('.floatpts').forEach((el) => el.remove());
+    else floatPoints(`+${points}  x${multiplier}`, grand);
     if (grand) grandFlash(word);
     renderAll(this);
   }

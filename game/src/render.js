@@ -143,7 +143,9 @@ export function grandFlash(word) {
   flash.classList.remove('on');
   void flash.offsetWidth;
   flash.classList.add('on');
-  $('grandSub').textContent = `${word} — all 7 tiles in one word! +${CONFIG.grandForgeBonus}`;
+  // The banner names the word; the feedback line below already states the
+  // full points, so the banner carries no second number to disagree with.
+  $('grandSub').textContent = `${word} — all 7 tiles in one word!`;
   const banner = $('grandBanner');
   banner.classList.remove('on');
   void banner.offsetWidth;

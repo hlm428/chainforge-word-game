@@ -23,20 +23,28 @@ if (shot === 'play') {
   game.addLetter('A');
   game.debugSetTime(47);
 } else if (shot === 'forge') {
-  // The forge moment: one more word lands, points float up, sparks fly.
-  stageChain();
-  game.debugForge('NAT');
-  game.debugForge('TALES');
-  game.debugSetTime(41);
-} else if (shot === 'grand') {
-  // Grand Forge: a seven-tile word, gold flash, banner.
+  // The forge moment: a five-letter word lands for +80 (x5), sparks fly.
   game.startGame();
   game.debugFreeze();
-  game.debugSetRack('AELNRST');
-  game.debugForge('ALERT');
-  game.debugForge('TALE');
+  game.debugSetRack('AEGNRST');
+  game.debugForge('AGE');
   game.debugForge('EAR');
-  game.debugForge('RENTALS');
+  game.debugForge('RAN');
+  game.debugForge('NAT');
+  game.debugForge('TAG');
+  game.debugForge('GATES');
+  game.debugSetTime(41);
+} else if (shot === 'grand') {
+  // Grand Forge: a seven-tile word on a fresh rack, gold flash, banner.
+  game.startGame();
+  game.debugFreeze();
+  game.debugSetRack('DENOPRS');
+  game.debugForge('DEN');
+  game.debugForge('NEO');
+  game.debugForge('ONE');
+  game.debugForge('END');
+  game.debugForge('DER');
+  game.debugForge('RESPOND');
   game.debugSetTime(38);
 } else if (shot === 'end') {
   // The forge report: three rounds, totals that add up.
