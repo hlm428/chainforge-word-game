@@ -16,7 +16,23 @@ function stageChain() {
   game.debugForge('RAN');
 }
 
-if (shot === 'play') {
+if (shot === 'cover') {
+  // Cover: an 8-link chain ending in a Grand Forge — RENTALS lands for
+  // +185 (x5) on a 374 total. Banner, gold chain row and feedback line
+  // all read as a highlight moment at thumbnail size.
+  game.startGame();
+  game.debugFreeze();
+  game.debugSetRack('AELNRST');
+  game.debugForge('ALERT');
+  game.debugForge('TALE');
+  game.debugForge('EAR');
+  game.debugForge('RAN');
+  game.debugForge('NAT');
+  game.debugForge('TALES');
+  game.debugForge('STAR');
+  game.debugForge('RENTALS');
+  game.debugSetTime(38);
+} else if (shot === 'play') {
   // Cover: a round in progress, four links in the chain, a word half-spelled.
   stageChain();
   game.addLetter('N');
