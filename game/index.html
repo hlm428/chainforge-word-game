@@ -144,6 +144,17 @@
   #grandBanner .big { font-size: 56px; letter-spacing: 6px; color: var(--gold); text-shadow: 0 0 30px rgba(255, 194, 51, .9), 0 3px 0 #7a2f02; font-weight: bold; }
   #grandBanner .sub { font-size: 24px; color: var(--gold-soft); margin-top: 6px; letter-spacing: 2px; }
   @keyframes bannerpop { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.7); } 20% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); } 35% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1); } }
+  /* cover shot only (?shot=cover): the 7 RENTALS tiles are the hero.
+     The Grand Forge banner is hidden here and only here — real games
+     still show it. Tiles grow to fill the centre column (160px tall,
+     >=22% of a 720px frame) with oversized letters; the per-tile point
+     values are hidden so the only decorative number left is +185 in the
+     feedback line. Side panels, rule cards and colours are untouched. */
+  body.shot-cover #grandBanner { display: none !important; }
+  body.shot-cover #rack { gap: 8px; }
+  body.shot-cover #rack .tile { flex: 1 1 0; height: 160px; border-radius: 12px; }
+  body.shot-cover #rack .tile .l { font-size: 72px; }
+  body.shot-cover #rack .tile .v { display: none; }
   /* overlays: title + results */
   .overlay {
     position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
