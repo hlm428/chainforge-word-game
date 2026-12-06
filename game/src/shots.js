@@ -18,8 +18,10 @@ function stageChain() {
 
 if (shot === 'cover') {
   // Cover: an 8-link chain ending in a Grand Forge — RENTALS lands for
-  // +185 (x5) on a 374 total. Banner, gold chain row and feedback line
-  // all read as a highlight moment at thumbnail size.
+  // +185 (x5) on a 374 total. The banner is hidden for this shot only
+  // (body.shot-cover): the 7 RENTALS tiles are the hero, full-height and
+  // unobstructed; the +185 feedback line stays as the single number badge.
+  document.body.classList.add('shot-cover');
   game.startGame();
   game.debugFreeze();
   game.debugSetRack('AELNRST');
